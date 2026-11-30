@@ -64,7 +64,7 @@ in words, never told by color alone, and a one-line **reason** underneath. A sch
 - **Nearby**: stops around you on a map or in a list, with the next arrival of each line.
 - **Every bus leads to its line**: tap an arrival (stop, favorites, nearby, followed trips) and the line opens on its
   direction, with that trip's vehicle and **how the trip usually goes**: its delay at the stop on each of the last
-  30 days of the same kind (weekdays or weekend), how often it was late, not tracked, canceled. Tap any bus on a map to
+  7 days of the same kind (weekdays or weekend), how often it was late, not tracked, canceled. Tap any bus on a map to
   see its whole route: dashed where it has been, solid where it still goes.
 - **Buses without data are not dropped**: an arrival stays 10 minutes past its time ("it may still come") unless the
   bus was seen passing the stop.
@@ -84,7 +84,7 @@ in words, never told by color alone, and a one-line **reason** underneath. A sch
   the phone, like the last destinations. Each journey says in one look how long it takes, with which lines, and the
   state of its first bus in the same words as the stop page; canceled and suppressed trips are left out, late ones run
   at their predicted time. The journey is drawn on the map along the streets of the lines and told leg by leg on a rail:
-  each change says how long to wait, how often it worked in the last 30 days and what to take if it is missed. When the
+  each change says how long to wait, how often it worked in the last 7 days and what to take if it is missed. When the
   service ends soon, the last journey comes first, with a reminder. The planner (RAPTOR) runs on the phone over one day
   of the network, metro included (0.6–0.8 MB a day): see [`tool/journeys`](tool/journeys/README.md).
 - **Follow a journey** ("Start"): one instruction at a time (walk to this stop, get on this bus, get off in 3 stops),
@@ -189,7 +189,7 @@ flowchart LR
 | `network_meta` | imported versions, lines seen in real time | import, poller |
 | `live` | vehicles, trip state, alerts, feed status, snapshot index, lease | the poller (role `poller`) |
 | `config` | signal thresholds, minimum app version | by hand |
-| `history` | when each tracked trip passed each stop, 30 days (`trip_run`, appended by `history.record` at every cycle) | the poller (role `poller`) |
+| `history` | when each tracked trip passed each stop, 7 days (`trip_run`, appended by `history.record` at every cycle) | the poller (role `poller`) |
 | `notify` | what to notify now (`claim`), taking it back when sending failed (`release`), forgetting dead tokens | the poller (role `poller`) |
 | `api` | `network()`, `arrivals(stop_ids, route_ids)`, `route(route_id, direction_id)`, `timetable(stop_id, route_id, day)`, `alerts()`, `my_follows()`, `trip_history(stop_id, route_id, direction_id, departure_s, weekend)`, `register_push_token(token, locale)` | nothing: read-only functions, except the token (one device, one user) |
 
@@ -335,7 +335,7 @@ Done once per project. You need a Supabase project, a Cloudflare R2 bucket and t
 [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started).
 
 **Supabase plan.** The imported network keeps only the timetables from yesterday to 7 days ahead: the database comes to
-about **420 MB** (measured on the 27 Sep GTFS: 3.4 M stop times instead of 4.9 M). During the nightly import the old and
+about **420 MB** (measured on the 27 Sep GTFS: 3.4 M stop times instead of 4.9 M). The delay history adds about 20 MB a day (7 days kept: ~150 MB). During the nightly import the old and
 the new network coexist and it climbs to about 880 MB, so:
 
 - **Pro** (8 GB): normal import; the active network stays in service until the new one has passed the checks.
