@@ -425,9 +425,14 @@ Notices travel through Firebase Cloud Messaging; the Spark (free) plan is enough
 - **Authentication → URL Configuration**: *Site URL* = your domain; in *Redirect URLs* add `AUTH_REDIRECT_URL` and,
   for the web in development, `http://localhost:*/**`.
 - **Email Templates → Reset password**: the link must be `{{ .SiteURL }}/reset-password?token={{ .TokenHash }}`.
-- **Google**: provider with the **web** client id (+ the iOS one in *Authorized Client IDs*), *Skip nonce check* on.
-  Android: SHA-1 on Google Cloud, `GOOGLE_SERVER_CLIENT_ID` = the web client id. iOS: `GIDClientID` and the URL scheme in `Info.plist`.
-- **Apple**: *Sign in with Apple* capability in Xcode; on Android and web an OAuth redirect (Services ID and key in the provider).
+- **Google**: provider with the **web** client id and its secret (+ the iOS client id in *Authorized Client IDs*),
+  *Skip nonce check* on. On Google Cloud (*APIs & Services → Credentials*): a **Web** OAuth client (its id is
+  `GOOGLE_SERVER_CLIENT_ID` in `env/*.json`, its redirect URI is `https://<ref>.supabase.co/auth/v1/callback`) and an
+  **Android** OAuth client with the package `com.emilianocesare.veribus` and the SHA-1 of every key that signs the app
+  (upload keystore: `keytool -list -v -keystore upload-keystore.jks`; plus the *App signing* SHA-1 from Play Console once
+  the app is on Google Play; plus the debug one for local runs). Then set `FEATURE_SOCIAL_LOGIN` to `true`.
+  iOS: `GIDClientID` and the URL scheme in `Info.plist`.
+- **Apple**: *Sign in with Apple* capability in Xcode. The button is shown on iOS and macOS only (Android and web offer Google alone).
 - **Reset deep link**: replace `example.com` in the `AndroidManifest.xml` intent filter and publish
   `/.well-known/assetlinks.json`; on iOS *Associated Domains* + `apple-app-site-association`.
 
