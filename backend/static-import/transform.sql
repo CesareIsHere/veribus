@@ -4,10 +4,13 @@
 -- (measured 26/09: Atac, TROIANI, BIS, SAP and TUSCIA all have vehicles). Metro and rail are out.
 \set ON_ERROR_STOP on
 
+-- The feed can list one route_id under two agencies (measured 10/12: 029 as OP1 and TUS, same trips): keep one row.
 create table network_import.route as
-select route_id, route_short_name as name, case route_type when '0' then 'tram' else 'bus' end as kind,
+select distinct on (route_id)
+       route_id, route_short_name as name, case route_type when '0' then 'tram' else 'bus' end as kind,
        route_short_name like 'n%' as night, agency_id as agency
-from network_staging.routes where route_type in ('0', '3');
+from network_staging.routes where route_type in ('0', '3')
+order by route_id, agency_id;
 alter table network_import.route add primary key (route_id);
 
 alter table network_import.stop_time add primary key (trip_id, seq);
